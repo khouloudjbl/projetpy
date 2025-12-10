@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Life Pattern Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<div class="container mx-auto p-6">
+  <h1 class="text-4xl font-bold mb-6 text-indigo-600 text-center">Life Pattern Analyzer</h1>
+
+  <div class="bg-white p-6 rounded-lg shadow mb-6">
+    <h2 class="text-2xl font-semibold mb-4 text-indigo-500">Daily Log</h2>
+
+    <form id="logForm" class="space-y-4">
+      <div>
+        <label class="block font-medium">User ID</label>
+        <input name="user_id" value="u1" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label class="block font-medium">Date</label>
+        <input name="date" type="date" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label class="block font-medium">Sleep Hours</label>
+        <input name="sleep_hours" type="number" value="7" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label class="block font-medium">Happiness (0–10)</label>
+        <input name="happiness" type="number" value="6" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label class="block font-medium">Stress (0–10)</label>
+        <input name="stress" type="number" value="4" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label class="block font-medium">Goals Completed</label>
+        <input name="goals_completed" type="number" value="1" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label class="block font-medium">Social Interactions Hours</label>
+        <input name="social_interactions_hours" type="number" value="1.5" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label class="block font-medium">Learning Minutes</label>
+        <input name="learning_minutes" type="number" value="30" class="w-full p-2 border rounded">
+      </div>
+      <div>
+        <label class="block font-medium">Productivity Score</label>
+        <input name="productivity_score" type="number" value="6" class="w-full p-2 border rounded">
+      </div>
+
+      <button type="submit" class="w-full bg-indigo-500 text-white py-2 rounded-lg hover:bg-indigo-600 transition">Save Log</button>
+    </form>
+  </div>
+
+  <div class="text-center">
+    <a href="/dashboard" class="px-6 py-3 bg-green-500 text-white rounded-lg shadow hover:bg-green-600 transition">View Dashboard</a>
+  </div>
+
+</div>
+
+<script>
+document.getElementById("logForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    let form = new FormData(e.target);
+    let res = await fetch("/submit", { method:"POST", body:form });
+    alert("Saved!");
+    e.target.reset();
+});
+</script>
+
+</body>
+</html>

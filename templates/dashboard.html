@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Life Pattern Analyzer - Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<div class="container mx-auto p-6">
+
+  <h1 class="text-3xl font-bold mb-6 text-indigo-600">Your Life Patterns Dashboard</h1>
+
+  <div class="bg-white p-6 rounded-lg shadow mb-6">
+    <h2 class="text-2xl font-semibold mb-4 text-indigo-500">Your Overall Averages</h2>
+    <p>Average Sleep: <span class="font-medium">{{ avg_sleep }} hours</span></p>
+    <p>Average Stress: <span class="font-medium">{{ avg_stress }}/10</span></p>
+    <p>Average Happiness: <span class="font-medium">{{ avg_happiness }}/10</span></p>
+  </div>
+
+  <h2 class="text-2xl font-bold mb-4 text-indigo-600">Your Daily Patterns</h2>
+
+  {% for pattern, count in cluster_counts.items() %}
+  <div class="bg-white p-5 rounded-lg shadow mb-6 border-l-4
+      {% if pattern == 'High Performance' %} border-green-500
+      {% elif pattern == 'Normal' %} border-yellow-400
+      {% else %} border-red-500 {% endif %}">
+      
+    <h3 class="text-xl font-semibold mb-2">
+      {{ pattern }} Days — {{ count }} day{% if count>1 %}s{% endif %}
+    </h3>
+
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      {% for feature, value in cluster_feature_summary[pattern].items() %}
+      <div class="bg-gray-50 p-3 rounded shadow">
+        <span class="font-medium">{{ feature.replace("_"," ").title() }}:</span> {{ value }}
+      </div>
+      {% endfor %}
+    </div>
+
+    <h4 class="font-semibold text-lg mb-2 text-indigo-500">Insights & Recommendations</h4>
+    <ul class="list-disc list-inside space-y-1">
+      {% for insight in cluster_insights[pattern] %}
+        <li>{{ insight }}</li>
+      {% endfor %}
+      {% if pattern == "Problematic" %}
+        <li>💡 Try going to bed earlier and reducing stress to improve your days!</li>
+      {% elif pattern == "Normal" %}
+        <li>💡 Keep up the balance, small improvements can make your days better!</li>
+      {% elif pattern == "High Performance" %}
+        <li>💡 You're doing great! Keep tracking to maintain your best days.</li>
+      {% endif %}
+    </ul>
+
+  </div>
+  {% endfor %}
+
+  <div class="mt-6">
+    <a href="/" class="px-6 py-3 bg-indigo-500 text-white rounded-lg shadow hover:bg-indigo-600 transition">Add Another Log</a>
+  </div>
+
+</div>
+</body>
+</html>
