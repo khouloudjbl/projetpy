@@ -2,61 +2,292 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Life Pattern Analyzer - Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -1000px 0; }
+      100% { background-position: 1000px 0; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+    .animate-slide-in {
+      animation: slideIn 0.6s ease-out forwards;
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    body, html {
+      overflow-x: hidden;
+      overflow-y: auto;
+      height: auto;
+      min-height: 100vh;
+    }
+    .gradient-bg {
+      background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+      position: relative;
+      min-height: 100vh;
+    }
+    .gradient-bg::before {
+      content: '';
+      position: fixed;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: float 20s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(25px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+    .ultra-blur {
+      backdrop-filter: blur(40px) saturate(200%);
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .stat-card {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s;
+    }
+    .stat-card:hover::before {
+      left: 100%;
+    }
+    .stat-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+    .pattern-card {
+      transition: all 0.4s ease;
+      opacity: 0;
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+    .pattern-card:nth-child(1) { animation-delay: 0.1s; }
+    .pattern-card:nth-child(2) { animation-delay: 0.3s; }
+    .pattern-card:nth-child(3) { animation-delay: 0.5s; }
+    .pattern-card:hover {
+      transform: scale(1.02);
+    }
+    .icon-rotate:hover {
+      animation: rotate 0.6s ease-in-out;
+    }
+    .metric-card {
+      transition: all 0.3s ease;
+    }
+    .metric-card:hover {
+      transform: scale(1.08);
+      z-index: 10;
+    }
+  </style>
 </head>
-<body class="bg-gray-100 text-gray-800">
+<body class="gradient-bg text-gray-800">
 
-<div class="container mx-auto p-6">
-
-  <h1 class="text-3xl font-bold mb-6 text-indigo-600">Your Life Patterns Dashboard</h1>
-
-  <div class="bg-white p-6 rounded-lg shadow mb-6">
-    <h2 class="text-2xl font-semibold mb-4 text-indigo-500">Your Overall Averages</h2>
-    <p>Average Sleep: <span class="font-medium">{{ avg_sleep }} hours</span></p>
-    <p>Average Stress: <span class="font-medium">{{ avg_stress }}/10</span></p>
-    <p>Average Happiness: <span class="font-medium">{{ avg_happiness }}/10</span></p>
-  </div>
-
-  <h2 class="text-2xl font-bold mb-4 text-indigo-600">Your Daily Patterns</h2>
-
-  {% for pattern, count in cluster_counts.items() %}
-  <div class="bg-white p-5 rounded-lg shadow mb-6 border-l-4
-      {% if pattern == 'High Performance' %} border-green-500
-      {% elif pattern == 'Normal' %} border-yellow-400
-      {% else %} border-red-500 {% endif %}">
-      
-    <h3 class="text-xl font-semibold mb-2">
-      {{ pattern }} Days — {{ count }} day{% if count>1 %}s{% endif %}
-    </h3>
-
-    <div class="grid grid-cols-2 gap-4 mb-4">
-      {% for feature, value in cluster_feature_summary[pattern].items() %}
-      <div class="bg-gray-50 p-3 rounded shadow">
-        <span class="font-medium">{{ feature.replace("_"," ").title() }}:</span> {{ value }}
-      </div>
-      {% endfor %}
+<div class="container mx-auto p-6 max-w-7xl relative z-10">
+  <div class="animate-fade-in">
+    <div class="text-center mb-8">
+      <h1 class="text-5xl font-extrabold mb-3 text-white drop-shadow-lg">
+        📊 Your Life Patterns
+      </h1>
+      <p class="text-white text-lg opacity-90">Discover what makes your best days shine</p>
     </div>
 
-    <h4 class="font-semibold text-lg mb-2 text-indigo-500">Insights & Recommendations</h4>
-    <ul class="list-disc list-inside space-y-1">
-      {% for insight in cluster_insights[pattern] %}
-        <li>{{ insight }}</li>
-      {% endfor %}
-      {% if pattern == "Problematic" %}
-        <li>💡 Try going to bed earlier and reducing stress to improve your days!</li>
-      {% elif pattern == "Normal" %}
-        <li>💡 Keep up the balance, small improvements can make your days better!</li>
-      {% elif pattern == "High Performance" %}
-        <li>💡 You're doing great! Keep tracking to maintain your best days.</li>
-      {% endif %}
-    </ul>
+    <div class="glass-effect p-8 rounded-2xl shadow-2xl mb-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-white text-2xl shadow-lg">
+          📈
+        </div>
+        <h2 class="text-3xl font-bold text-gray-800">Overall Averages</h2>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="stat-card bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border-2 border-blue-200">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-3xl">😴</span>
+            <div>
+              <p class="text-sm font-semibold text-blue-600 uppercase tracking-wide">Average Sleep</p>
+              <p class="text-3xl font-bold text-blue-900">{{ avg_sleep }}<span class="text-lg"> hrs</span></p>
+            </div>
+          </div>
+        </div>
 
-  </div>
-  {% endfor %}
+        <div class="stat-card bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl border-2 border-red-200">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-3xl">😰</span>
+            <div>
+              <p class="text-sm font-semibold text-red-600 uppercase tracking-wide">Average Stress</p>
+              <p class="text-3xl font-bold text-red-900">{{ avg_stress }}<span class="text-lg">/10</span></p>
+            </div>
+          </div>
+        </div>
 
-  <div class="mt-6">
-    <a href="/" class="px-6 py-3 bg-indigo-500 text-white rounded-lg shadow hover:bg-indigo-600 transition">Add Another Log</a>
+        <div class="stat-card bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl border-2 border-yellow-200">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-3xl">😊</span>
+            <div>
+              <p class="text-sm font-semibold text-yellow-600 uppercase tracking-wide">Average Happiness</p>
+              <p class="text-3xl font-bold text-yellow-900">{{ avg_happiness }}<span class="text-lg">/10</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h2 class="text-3xl font-bold text-white drop-shadow-lg mb-2">🎯 Your Daily Patterns</h2>
+      <p class="text-white opacity-90">Understanding your different types of days</p>
+    </div>
+
+    {% for pattern, count in cluster_counts.items() %}
+    <div class="pattern-card ultra-blur p-10 rounded-3xl shadow-2xl mb-8 border-2
+        {% if pattern == 'High Performance' %} border-green-400
+        {% elif pattern == 'Normal' %} border-yellow-400
+        {% else %} border-red-400 {% endif %}">
+        
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-5">
+          <div class="w-20 h-20 rounded-3xl flex items-center justify-center text-4xl shadow-2xl icon-rotate border-2 border-white border-opacity-40
+              {% if pattern == 'High Performance' %} bg-gradient-to-br from-green-400 to-green-600
+              {% elif pattern == 'Normal' %} bg-gradient-to-br from-yellow-400 to-yellow-600
+              {% else %} bg-gradient-to-br from-red-400 to-red-600 {% endif %}">
+            {% if pattern == 'High Performance' %}<i class="fas fa-trophy text-white"></i>
+            {% elif pattern == 'Normal' %}<i class="fas fa-balance-scale text-white"></i>
+            {% else %}<i class="fas fa-triangle-exclamation text-white"></i>{% endif %}
+          </div>
+          <div>
+            <h3 class="text-4xl font-extrabold text-white drop-shadow-lg">
+              {{ pattern }} Days
+            </h3>
+            <p class="text-white text-lg font-semibold opacity-90 mt-1">
+              <i class="fas fa-calendar-check mr-2"></i>{{ count }} day{% if count>1 %}s{% endif %} in this pattern
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white bg-opacity-20 backdrop-blur-xl p-8 rounded-2xl mb-6 border border-white border-opacity-30">
+        <h4 class="font-extrabold text-2xl mb-6 text-white flex items-center gap-3">
+          <i class="fas fa-chart-bar"></i> Average Metrics
+        </h4>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          {% for feature, value in cluster_feature_summary[pattern].items() %}
+          <div class="metric-card bg-white bg-opacity-90 backdrop-blur-sm p-5 rounded-xl shadow-lg hover:shadow-2xl border-2
+              {% if pattern == 'High Performance' %} border-green-300 hover:border-green-500
+              {% elif pattern == 'Normal' %} border-yellow-300 hover:border-yellow-500
+              {% else %} border-red-300 hover:border-red-500 {% endif %}">
+            <p class="text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+              {{ feature.replace("_"," ").title() }}
+            </p>
+            <p class="text-3xl font-extrabold 
+                {% if pattern == 'High Performance' %} text-green-600
+                {% elif pattern == 'Normal' %} text-yellow-600
+                {% else %} text-red-600 {% endif %}">
+              {{ value }}
+            </p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="bg-white bg-opacity-20 backdrop-blur-xl p-8 rounded-2xl border border-white border-opacity-30">
+        <h4 class="font-extrabold text-2xl mb-6 text-white flex items-center gap-3">
+          <i class="fas fa-lightbulb"></i> Insights & Recommendations
+        </h4>
+        <ul class="space-y-4">
+          {% for insight in cluster_insights[pattern] %}
+            <li class="flex items-start gap-4 p-5 bg-white bg-opacity-90 backdrop-blur-sm rounded-xl hover:shadow-xl transition-all hover:scale-102 border-l-4
+                {% if pattern == 'High Performance' %} border-green-500
+                {% elif pattern == 'Normal' %} border-yellow-500
+                {% else %} border-red-500 {% endif %}">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0
+                  {% if pattern == 'High Performance' %} bg-green-100
+                  {% elif pattern == 'Normal' %} bg-yellow-100
+                  {% else %} bg-red-100 {% endif %}">
+                <i class="fas fa-check
+                    {% if pattern == 'High Performance' %} text-green-600
+                    {% elif pattern == 'Normal' %} text-yellow-600
+                    {% else %} text-red-600 {% endif %}"></i>
+              </div>
+              <span class="text-gray-800 font-medium leading-relaxed">{{ insight }}</span>
+            </li>
+          {% endfor %}
+          {% if pattern == "Problematic" %}
+            <li class="flex items-start gap-4 p-6 bg-gradient-to-r from-red-500 to-pink-500 rounded-xl border-2 border-white border-opacity-50 backdrop-blur-sm">
+              <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-exclamation text-2xl text-red-500"></i>
+              </div>
+              <span class="text-white font-bold text-lg leading-relaxed">Try going to bed earlier and reducing stress to improve your days!</span>
+            </li>
+          {% elif pattern == "Normal" %}
+            <li class="flex items-start gap-4 p-6 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl border-2 border-white border-opacity-50 backdrop-blur-sm">
+              <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-star text-2xl text-yellow-500"></i>
+              </div>
+              <span class="text-white font-bold text-lg leading-relaxed">Keep up the balance, small improvements can make your days better!</span>
+            </li>
+          {% elif pattern == "High Performance" %}
+            <li class="flex items-start gap-4 p-6 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl border-2 border-white border-opacity-50 backdrop-blur-sm">
+              <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-rocket text-2xl text-green-500"></i>
+              </div>
+              <span class="text-white font-bold text-lg leading-relaxed">You're doing great! Keep tracking to maintain your best days.</span>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+
+    </div>
+    {% endfor %}
+
+    <div class="text-center mt-10">
+      <a href="/" 
+        class="inline-flex items-center gap-4 px-12 py-6 ultra-blur text-white rounded-2xl shadow-2xl hover:shadow-[0_0_60px_rgba(255,255,255,0.6)] font-bold text-2xl transition-all transform hover:scale-110 active:scale-95 border-2 border-white border-opacity-40 animate-float">
+        <i class="fas fa-plus-circle text-3xl"></i> Add Another Log
+      </a>
+    </div>
   </div>
 
 </div>
